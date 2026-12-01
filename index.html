@@ -19,7 +19,6 @@
 </head>
 <body class="text-slate-700 min-h-screen pb-14 flex flex-col">
 
-    <!-- Top Header -->
     <header class="bg-white/95 backdrop-blur-xs border-b border-sky-100 sticky top-0 z-30">
         <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
             <div class="flex items-center space-x-2">
@@ -32,10 +31,8 @@
         </div>
     </header>
 
-    <!-- Main Container -->
     <main class="max-w-md mx-auto w-full px-4 pt-4 flex-1 space-y-3">
 
-        <!-- Exchange Rules Accordion -->
         <div class="bg-white rounded-2xl border border-sky-100 soft-card overflow-hidden">
             <button type="button" onclick="toggleRuleBox()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left">
                 <span class="text-xs font-extrabold text-sky-900 flex items-center space-x-1.5">
@@ -58,7 +55,6 @@
             </div>
         </div>
 
-        <!-- Search Input -->
         <div class="relative">
             <i class="fa-solid fa-magnifying-glass text-xs text-sky-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input
@@ -79,16 +75,13 @@
             </button>
         </div>
 
-        <!-- Schedule List -->
         <div id="memorialScheduleList" class="space-y-2.5"></div>
 
     </main>
 
-    <!-- Character Detail Modal (3x2 Fixed Grid) -->
     <div id="charModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="closeModalOnBg(event)">
         <div class="bg-white rounded-2xl w-full max-w-sm max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-sky-100">
 
-            <!-- Modal Top Banner -->
             <div class="relative bg-slate-100 h-36 shrink-0 overflow-hidden" id="modalBannerWrap">
                 <img id="modalBannerImg" src="" alt="이벤트 배너" class="w-full h-full object-cover" onerror="this.style.display='none';">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/20 to-transparent"></div>
@@ -101,17 +94,13 @@
                 </div>
             </div>
 
-            <!-- Modal Body -->
             <div class="p-3.5 overflow-y-auto space-y-2.5 flex-1">
                 <div>
                     <h2 id="modalEventTitle" class="text-sm font-extrabold text-slate-800 leading-snug"></h2>
                 </div>
-
-                <!-- Always 3 columns x 2 rows = 6 slots (empty slots preserved) -->
                 <div id="modalCharGrid" class="grid grid-cols-3 gap-2"></div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="p-3 border-t border-sky-50 bg-white shrink-0">
                 <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs transition">
                     닫기
@@ -399,6 +388,7 @@
         function toggleRuleBox() {
             var body = document.getElementById("ruleBody");
             var chevron = document.getElementById("ruleChevron");
+            if (!body || !chevron) return;
             var isHidden = body.classList.contains("hidden");
             body.classList.toggle("hidden", !isHidden);
             chevron.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
@@ -421,7 +411,6 @@
             return String(str).slice(0, 10).replace(/-/g, "/");
         }
 
-        // 교환소 추가 예정일 기준 D-N 계산 ('진행 중' / '종료' 표기 미사용)
         function getAddDDay(addDateStr) {
             var target = parseDateSafe(addDateStr);
             if (isNaN(target.getTime())) {
@@ -455,62 +444,75 @@
 
         function clearSearch() {
             var input = document.getElementById("searchInput");
+            if (!input) return;
             input.value = "";
             renderScheduleList();
         }
 
         function renderScheduleList() {
             var container = document.getElementById("memorialScheduleList");
-            var keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-            var clearBtn = document.getElementById("clearSearchBtn");
-            clearBtn.classList.toggle("hidden", keyword === "");
+            if (!container) return;
 
-            var list = MEMORIAL_SCHEDULES.filter(function(item) {
-                if (!keyword) return true;
-                var inTitle = (item.title || "").toLowerCase().indexOf(keyword) !== -1;
-                var inChars = (item.characters || []).some(function(c) {
-                    return (c.name || "").toLowerCase().indexOf(keyword) !== -1;
+            try {
+                var searchEl = document.getElementById("searchInput");
+                var keyword = (searchEl && searchEl.value ? searchEl.value : "").trim().toLowerCase();
+                var clearBtn = document.getElementById("clearSearchBtn");
+                if (clearBtn) {
+                    clearBtn.classList.toggle("hidden", keyword === "");
+                }
+
+                var list = MEMORIAL_SCHEDULES.filter(function(item) {
+                    if (!keyword) return true;
+                    var inTitle = (item.title || "").toLowerCase().indexOf(keyword) !== -1;
+                    var inChars = (item.characters || []).some(function(c) {
+                        return (c.name || "").toLowerCase().indexOf(keyword) !== -1;
+                    });
+                    return inTitle || inChars;
                 });
-                return inTitle || inChars;
-            });
 
-            list.sort(function(a, b) {
-                return parseDateSafe(a.addDate) - parseDateSafe(b.addDate);
-            });
+                list.sort(function(a, b) {
+                    return parseDateSafe(a.addDate) - parseDateSafe(b.addDate);
+                });
 
-            if (list.length === 0) {
-                container.innerHTML =
-                    '<div class="text-center py-10 bg-white rounded-2xl border border-sky-100">' +
-                    '   <i class="fa-regular fa-calendar-xmark text-xl text-sky-200 mb-1.5"></i>' +
-                    '   <p class="text-xs text-slate-400 font-medium">일치하는 일정이 없습니다.</p>' +
-                    '</div>';
-                return;
-            }
+                if (list.length === 0) {
+                    container.innerHTML =
+                        '<div class="text-center py-10 bg-white rounded-2xl border border-sky-100">' +
+                        '   <i class="fa-regular fa-calendar-xmark text-xl text-sky-200 mb-1.5"></i>' +
+                        '   <p class="text-xs text-slate-400 font-medium">일치하는 일정이 없습니다.</p>' +
+                        '</div>';
+                    return;
+                }
 
-            var html = "";
-            list.forEach(function(item) {
-                var dday = getAddDDay(item.addDate);
-                var bannerHtml = item.banner
-                    ? '<img src="' + item.banner + '" alt="' + item.title + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\';">'
-                    : '<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-400 bg-sky-50">BANNER</div>';
+                var html = "";
+                list.forEach(function(item) {
+                    var dday = getAddDDay(item.addDate);
+                    var bannerHtml = item.banner
+                        ? '<img src="' + item.banner + '" alt="' + item.title + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\';">'
+                        : '<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-400 bg-sky-50">BANNER</div>';
 
-                html +=
-                    '<div onclick="openCharModal(\'' + item.id + '\')" class="bg-white rounded-2xl p-2.5 soft-card border border-sky-100 hover:border-sky-300 transition cursor-pointer flex items-center gap-3 active:scale-[0.99]">' +
-                        '<div class="w-28 h-16 rounded-xl overflow-hidden border border-sky-100 bg-sky-50/50 shrink-0">' +
-                            bannerHtml +
-                        '</div>' +
-                        '<div class="min-w-0 flex-1">' +
-                            '<div class="flex items-center justify-between gap-1.5">' +
-                                '<span class="text-[11px] font-semibold text-slate-500 truncate">' + formatDisplayDate(item.addDate) + '</span>' +
-                                '<span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 ' + dday.badgeClass + '">' + dday.text + '</span>' +
+                    html +=
+                        '<div onclick="openCharModal(\'' + item.id + '\')" class="bg-white rounded-2xl p-2.5 soft-card border border-sky-100 hover:border-sky-300 transition cursor-pointer flex items-center gap-3 active:scale-[0.99]">' +
+                            '<div class="w-28 h-16 rounded-xl overflow-hidden border border-sky-100 bg-sky-50/50 shrink-0">' +
+                                bannerHtml +
                             '</div>' +
-                            '<h3 class="text-xs font-extrabold text-slate-800 truncate mt-1">' + item.title + '</h3>' +
-                        '</div>' +
-                        '<i class="fa-solid fa-chevron-right text-xs text-sky-200 shrink-0 pr-0.5"></i>' +
-                    '</div>';
-            });
+                            '<div class="min-w-0 flex-1">' +
+                                '<div class="flex items-center justify-between gap-1.5">' +
+                                    '<span class="text-[11px] font-semibold text-slate-500 truncate">' + formatDisplayDate(item.addDate) + '</span>' +
+                                    '<span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 ' + dday.badgeClass + '">' + dday.text + '</span>' +
+                                '</div>' +
+                                '<h3 class="text-xs font-extrabold text-slate-800 truncate mt-1">' + item.title + '</h3>' +
+                            '</div>' +
+                            '<i class="fa-solid fa-chevron-right text-xs text-sky-200 shrink-0 pr-0.5"></i>' +
+                        '</div>';
+                });
 
-            container.innerHTML = html;
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML =
+                    '<div class="text-center py-8 bg-white rounded-2xl border border-sky-100">' +
+                    '   <p class="text-xs text-slate-400 font-medium">목록 표시 중 오류가 발생했어.</p>' +
+                    '</div>';
+            }
         }
 
         function openCharModal(id) {
@@ -597,7 +599,11 @@
             }
         }
 
-        window.addEventListener("DOMContentLoaded", renderScheduleList);
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", renderScheduleList);
+        } else {
+            renderScheduleList();
+        }
     </script>
 </body>
 </html>
