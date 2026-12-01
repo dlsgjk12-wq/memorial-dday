@@ -79,8 +79,8 @@
     <div id="charModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="closeModalOnBg(event)">
         <div class="bg-white rounded-2xl w-full max-w-sm max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-sky-100">
 
-            <div class="relative bg-slate-100 w-full aspect-[2/1] shrink-0 overflow-hidden" id="modalBannerWrap">
-                <img id="modalBannerImg" src="" alt="이벤트 배너" class="w-full h-full object-cover" onerror="this.style.display='none';">
+            <div class="relative bg-sky-50/60 w-full aspect-[2/1] shrink-0 overflow-hidden rounded-none flex items-center justify-center" id="modalBannerWrap">
+                <img id="modalBannerImg" src="" alt="이벤트 배너" class="w-full h-full object-contain rounded-none" onerror="this.style.display='none';">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-transparent to-transparent pointer-events-none"></div>
                 <button type="button" onclick="closeModal()" class="absolute top-2.5 right-2.5 w-7 h-7 bg-slate-900/45 hover:bg-slate-900/75 text-white rounded-full flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark text-xs"></i>
@@ -92,9 +92,29 @@
             </div>
 
             <div class="p-3.5 overflow-y-auto space-y-2.5 flex-1">
-                <div>
-                    <h2 id="modalEventTitle" class="text-sm font-extrabold text-slate-800 leading-snug"></h2>
+                <div class="flex items-start justify-between gap-2">
+                    <h2 id="modalEventTitle" class="text-sm font-extrabold text-slate-800 leading-snug min-w-0"></h2>
+
+                    <div class="inline-flex rounded-lg border border-sky-200 bg-sky-50/70 p-0.5 shrink-0" role="group" aria-label="일러스트 각후/각전 선택">
+                        <button
+                            type="button"
+                            id="btnAfter"
+                            onclick="setBloomMode(true)"
+                            class="px-2 py-0.5 rounded-md text-[11px] font-extrabold transition"
+                        >
+                            각후
+                        </button>
+                        <button
+                            type="button"
+                            id="btnBefore"
+                            onclick="setBloomMode(false)"
+                            class="px-2 py-0.5 rounded-md text-[11px] font-extrabold transition"
+                        >
+                            각전
+                        </button>
+                    </div>
                 </div>
+
                 <div id="modalCharGrid" class="grid grid-cols-3 gap-2"></div>
             </div>
 
@@ -107,6 +127,9 @@
     </div>
 
     <script>
+        var isBloomedView = true;
+        var currentModalScheduleId = null;
+
         var MEMORIAL_SCHEDULES = [
             {
                 id: "rev-01",
@@ -114,10 +137,10 @@
                 addDate: "2026-12-05",
                 banner: "https://i.ibb.co/0pVMJq3P/Than-X-Festival-Gazing-Upon-wink-WINK-Banner.webp",
                 characters: [
-                    { name: "유우타", rarity: 5, img: "https://i.ibb.co/wq6WtHt/WINK-of-Than-X-Yuta-Aoi-M-Bloomed.webp" },
-                    { name: "히나타", rarity: 4, img: "https://i.ibb.co/LXmt2FFN/WINK-of-Smiles-Hinata-Aoi-M-Bloomed.webp" },
-                    { name: "카오루", rarity: 3, img: "https://i.ibb.co/RTGvkZFR/wink-of-Assistance-Kaoru-Hakaze-M-Bloomed.webp" },
-                    { name: "이즈미", rarity: 3, img: "https://i.ibb.co/twctVNNz/wink-of-Proxy-Izumi-Sena-M-Bloomed.webp" }
+                    { name: "유우타", rarity: 5, imgBefore: "", imgAfter: "https://i.ibb.co/wq6WtHt/WINK-of-Than-X-Yuta-Aoi-M-Bloomed.webp" },
+                    { name: "히나타", rarity: 4, imgBefore: "", imgAfter: "https://i.ibb.co/LXmt2FFN/WINK-of-Smiles-Hinata-Aoi-M-Bloomed.webp" },
+                    { name: "카오루", rarity: 3, imgBefore: "", imgAfter: "https://i.ibb.co/RTGvkZFR/wink-of-Assistance-Kaoru-Hakaze-M-Bloomed.webp" },
+                    { name: "이즈미", rarity: 3, imgBefore: "", imgAfter: "https://i.ibb.co/twctVNNz/wink-of-Proxy-Izumi-Sena-M-Bloomed.webp" }
                 ]
             },
             {
@@ -126,10 +149,10 @@
                 addDate: "2026-12-19",
                 banner: "",
                 characters: [
-                    { name: "카오루", rarity: 5, img: "" },
-                    { name: "레이", rarity: 4, img: "" },
-                    { name: "코가", rarity: 3, img: "" },
-                    { name: "아도니스", rarity: 3, img: "" }
+                    { name: "카오루", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "레이", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "코가", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "아도니스", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -138,9 +161,9 @@
                 addDate: "2027-01-02",
                 banner: "",
                 characters: [
-                    { name: "카나타", rarity: 5, img: "" },
-                    { name: "유우타", rarity: 4, img: "" },
-                    { name: "이즈미", rarity: 4, img: "" }
+                    { name: "카나타", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "유우타", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "이즈미", rarity: 4, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -149,12 +172,12 @@
                 addDate: "2027-01-16",
                 banner: "",
                 characters: [
-                    { name: "슈", rarity: 5, img: "" },
-                    { name: "리츠", rarity: 5, img: "" },
-                    { name: "카나타", rarity: 4, img: "" },
-                    { name: "니키", rarity: 4, img: "" },
-                    { name: "마오", rarity: 3, img: "" },
-                    { name: "미카", rarity: 3, img: "" }
+                    { name: "슈", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "리츠", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "카나타", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "니키", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "마오", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "미카", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -163,10 +186,10 @@
                 addDate: "2027-01-30",
                 banner: "",
                 characters: [
-                    { name: "토모야", rarity: 5, img: "" },
-                    { name: "하지메", rarity: 4, img: "" },
-                    { name: "나즈나", rarity: 3, img: "" },
-                    { name: "미츠루", rarity: 3, img: "" }
+                    { name: "토모야", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "하지메", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "나즈나", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "미츠루", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -175,10 +198,10 @@
                 addDate: "2027-02-13",
                 banner: "",
                 characters: [
-                    { name: "칸나", rarity: 5, img: "" },
-                    { name: "라이카", rarity: 4, img: "" },
-                    { name: "에스", rarity: 3, img: "" },
-                    { name: "유메", rarity: 3, img: "" }
+                    { name: "칸나", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "라이카", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "에스", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "유메", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -187,10 +210,10 @@
                 addDate: "2027-02-27",
                 banner: "",
                 characters: [
-                    { name: "소마", rarity: 5, img: "" },
-                    { name: "이부키", rarity: 4, img: "" },
-                    { name: "케이토", rarity: 3, img: "" },
-                    { name: "쿠로", rarity: 3, img: "" }
+                    { name: "소마", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "이부키", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "케이토", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "쿠로", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -199,12 +222,12 @@
                 addDate: "2027-03-13",
                 banner: "",
                 characters: [
-                    { name: "이바라", rarity: 5, img: "" },
-                    { name: "라이카", rarity: 5, img: "" },
-                    { name: "아이라", rarity: 4, img: "" },
-                    { name: "레오", rarity: 4, img: "" },
-                    { name: "유즈루", rarity: 3, img: "" },
-                    { name: "유메", rarity: 3, img: "" }
+                    { name: "이바라", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "라이카", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "아이라", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "레오", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "유즈루", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "유메", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -213,10 +236,10 @@
                 addDate: "2027-03-27",
                 banner: "",
                 characters: [
-                    { name: "히요리", rarity: 5, img: "" },
-                    { name: "쥰", rarity: 4, img: "" },
-                    { name: "나기사", rarity: 3, img: "" },
-                    { name: "이바라", rarity: 3, img: "" }
+                    { name: "히요리", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "쥰", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "나기사", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "이바라", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -225,9 +248,9 @@
                 addDate: "2027-04-10",
                 banner: "",
                 characters: [
-                    { name: "나즈나", rarity: 5, img: "" },
-                    { name: "토리", rarity: 4, img: "" },
-                    { name: "마코토", rarity: 4, img: "" }
+                    { name: "나즈나", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "토리", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "마코토", rarity: 4, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -236,11 +259,11 @@
                 addDate: "2027-04-24",
                 banner: "",
                 characters: [
-                    { name: "치아키", rarity: 5, img: "" },
-                    { name: "테토라", rarity: 4, img: "" },
-                    { name: "미도리", rarity: 4, img: "" },
-                    { name: "시노부", rarity: 3, img: "" },
-                    { name: "카나타", rarity: 3, img: "" }
+                    { name: "치아키", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "테토라", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "미도리", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "시노부", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "카나타", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -249,10 +272,10 @@
                 addDate: "2027-05-08",
                 banner: "",
                 characters: [
-                    { name: "슈", rarity: 5, img: "" },
-                    { name: "미카", rarity: 4, img: "" },
-                    { name: "아라시", rarity: 3, img: "" },
-                    { name: "츠무기", rarity: 3, img: "" }
+                    { name: "슈", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "미카", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "아라시", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "츠무기", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -261,12 +284,12 @@
                 addDate: "2027-05-22",
                 banner: "",
                 characters: [
-                    { name: "마코토", rarity: 5, img: "" },
-                    { name: "코가", rarity: 5, img: "" },
-                    { name: "마요이", rarity: 4, img: "" },
-                    { name: "이즈미", rarity: 4, img: "" },
-                    { name: "히메루", rarity: 3, img: "" },
-                    { name: "이부키", rarity: 3, img: "" }
+                    { name: "마코토", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "코가", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "마요이", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "이즈미", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "히메루", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "이부키", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -275,10 +298,10 @@
                 addDate: "2027-06-05",
                 banner: "",
                 characters: [
-                    { name: "유즈루", rarity: 5, img: "" },
-                    { name: "와타루", rarity: 4, img: "" },
-                    { name: "에이치", rarity: 3, img: "" },
-                    { name: "토리", rarity: 3, img: "" }
+                    { name: "유즈루", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "와타루", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "에이치", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "토리", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -287,10 +310,10 @@
                 addDate: "2027-06-19",
                 banner: "",
                 characters: [
-                    { name: "마요이", rarity: 5, img: "" },
-                    { name: "타츠미", rarity: 4, img: "" },
-                    { name: "히이로", rarity: 3, img: "" },
-                    { name: "아이라", rarity: 3, img: "" }
+                    { name: "마요이", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "타츠미", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "히이로", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "아이라", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -299,10 +322,10 @@
                 addDate: "2027-07-03",
                 banner: "",
                 characters: [
-                    { name: "호쿠토", rarity: 5, img: "" },
-                    { name: "린네", rarity: 5, img: "" },
-                    { name: "쿠로", rarity: 4, img: "" },
-                    { name: "아라시", rarity: 4, img: "" }
+                    { name: "호쿠토", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "린네", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "쿠로", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "아라시", rarity: 4, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -311,10 +334,10 @@
                 addDate: "2027-07-17",
                 banner: "",
                 characters: [
-                    { name: "마다라", rarity: 5, img: "" },
-                    { name: "미츠루", rarity: 4, img: "" },
-                    { name: "츠무기", rarity: 3, img: "" },
-                    { name: "레이", rarity: 3, img: "" }
+                    { name: "마다라", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "미츠루", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "츠무기", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "레이", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -323,10 +346,10 @@
                 addDate: "2027-07-31",
                 banner: "",
                 characters: [
-                    { name: "쥬이스", rarity: 5, img: "" },
-                    { name: "노조미", rarity: 4, img: "" },
-                    { name: "치토세", rarity: 3, img: "" },
-                    { name: "마슈", rarity: 3, img: "" }
+                    { name: "쥬이스", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "노조미", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "치토세", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "마슈", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -335,11 +358,11 @@
                 addDate: "2027-08-14",
                 banner: "",
                 characters: [
-                    { name: "츠카사", rarity: 5, img: "" },
-                    { name: "리츠", rarity: 4, img: "" },
-                    { name: "레오", rarity: 4, img: "" },
-                    { name: "아라시", rarity: 3, img: "" },
-                    { name: "이즈미", rarity: 3, img: "" }
+                    { name: "츠카사", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "리츠", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "레오", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "아라시", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "이즈미", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -348,12 +371,12 @@
                 addDate: "2027-08-28",
                 banner: "",
                 characters: [
-                    { name: "히이로", rarity: 5, img: "" },
-                    { name: "스바루", rarity: 5, img: "" },
-                    { name: "레이", rarity: 4, img: "" },
-                    { name: "에이치", rarity: 4, img: "" },
-                    { name: "에스", rarity: 3, img: "" },
-                    { name: "쥬이스", rarity: 3, img: "" }
+                    { name: "히이로", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "스바루", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "레이", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "에이치", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "에스", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "쥬이스", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -362,10 +385,10 @@
                 addDate: "2027-09-11",
                 banner: "",
                 characters: [
-                    { name: "이부키", rarity: 5, img: "" },
-                    { name: "니키", rarity: 4, img: "" },
-                    { name: "코하쿠", rarity: 3, img: "" },
-                    { name: "소마", rarity: 3, img: "" }
+                    { name: "이부키", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "니키", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "코하쿠", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "소마", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             },
             {
@@ -374,13 +397,35 @@
                 addDate: "2027-09-25",
                 banner: "",
                 characters: [
-                    { name: "와타루", rarity: 5, img: "" },
-                    { name: "토리", rarity: 4, img: "" },
-                    { name: "에이치", rarity: 3, img: "" },
-                    { name: "유즈루", rarity: 3, img: "" }
+                    { name: "와타루", rarity: 5, imgBefore: "", imgAfter: "" },
+                    { name: "토리", rarity: 4, imgBefore: "", imgAfter: "" },
+                    { name: "에이치", rarity: 3, imgBefore: "", imgAfter: "" },
+                    { name: "유즈루", rarity: 3, imgBefore: "", imgAfter: "" }
                 ]
             }
         ];
+
+        function syncBloomButtonsUI() {
+            var btnAfter = document.getElementById("btnAfter");
+            var btnBefore = document.getElementById("btnBefore");
+            if (!btnAfter || !btnBefore) return;
+
+            if (isBloomedView) {
+                btnAfter.className = "px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-sky-500 text-white shadow-2xs transition";
+                btnBefore.className = "px-2 py-0.5 rounded-md text-[11px] font-extrabold text-slate-500 hover:text-sky-700 transition";
+            } else {
+                btnAfter.className = "px-2 py-0.5 rounded-md text-[11px] font-extrabold text-slate-500 hover:text-sky-700 transition";
+                btnBefore.className = "px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-sky-500 text-white shadow-2xs transition";
+            }
+        }
+
+        function setBloomMode(bloomed) {
+            isBloomedView = Boolean(bloomed);
+            syncBloomButtonsUI();
+            if (currentModalScheduleId) {
+                renderModalCharacterGrid(findSchedule(currentModalScheduleId));
+            }
+        }
 
         function toggleRuleBox() {
             var body = document.getElementById("ruleBody");
@@ -484,12 +529,12 @@
                 list.forEach(function(item) {
                     var dday = getAddDDay(item.addDate);
                     var bannerHtml = item.banner
-                        ? '<img src="' + item.banner + '" alt="' + item.title + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\';">'
-                        : '<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-400 bg-sky-50">BANNER</div>';
+                        ? '<img src="' + item.banner + '" alt="' + item.title + '" class="w-full h-full object-contain rounded-none" onerror="this.style.display=\'none\';">'
+                        : '<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-400 bg-sky-50 rounded-none">BANNER</div>';
 
                     html +=
                         '<div onclick="openCharModal(\'' + item.id + '\')" class="bg-white rounded-2xl p-2.5 soft-card border border-sky-100 hover:border-sky-300 transition cursor-pointer flex items-center gap-3 active:scale-[0.99]">' +
-                            '<div class="w-32 aspect-[2/1] rounded-xl overflow-hidden border border-sky-100 bg-sky-50/50 shrink-0">' +
+                            '<div class="w-32 aspect-[2/1] rounded-none overflow-hidden border border-sky-100 bg-sky-50/50 shrink-0 flex items-center justify-center">' +
                                 bannerHtml +
                             '</div>' +
                             '<div class="min-w-0 flex-1">' +
@@ -512,9 +557,75 @@
             }
         }
 
+        function getCharacterImageUrl(ch) {
+            if (!ch) return "";
+            var afterUrl = ch.imgAfter || ch.img || "";
+            var beforeUrl = ch.imgBefore || "";
+            return isBloomedView ? afterUrl : beforeUrl;
+        }
+
+        function renderModalCharacterGrid(item) {
+            var grid = document.getElementById("modalCharGrid");
+            if (!grid || !item) return;
+
+            var chars = (item.characters || []).slice(0, 6);
+            var gridHtml = "";
+            var placeholderLabel = isBloomedView ? "각후 준비중" : "각전 준비중";
+
+            for (var i = 0; i < 6; i++) {
+                var ch = chars[i];
+                if (!ch) {
+                    gridHtml +=
+                        '<div class="rounded-none border border-dashed border-sky-200/80 bg-sky-50/40 flex flex-col overflow-hidden">' +
+                            '<div class="aspect-[3/4] w-full flex items-center justify-center rounded-none">' +
+                                '<span class="text-[10px] font-semibold text-sky-200">빈칸</span>' +
+                            '</div>' +
+                            '<div class="px-1.5 py-1 text-center">' +
+                                '<p class="text-[11px] font-medium text-slate-300">-</p>' +
+                            '</div>' +
+                        '</div>';
+                    continue;
+                }
+
+                var rarityNum = Number(ch.rarity || 0);
+                var rarityBadge = rarityNum > 0
+                    ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded shrink-0 ' +
+                      (rarityNum === 5
+                        ? 'bg-amber-100 text-amber-900'
+                        : (rarityNum === 4 ? 'bg-sky-100 text-sky-900' : 'bg-slate-100 text-slate-600')) +
+                      '">★' + rarityNum + '</span>'
+                    : '';
+
+                var imgUrl = getCharacterImageUrl(ch);
+                var artHtml = imgUrl
+                    ? '<img src="' + imgUrl + '" alt="' + ch.name + '" class="w-full h-full object-contain rounded-none" onerror="this.style.display=\'none\';">'
+                    : '<div class="w-full h-full flex flex-col items-center justify-center p-1.5 text-center bg-sky-50/60 rounded-none">' +
+                      '   <i class="fa-regular fa-image text-base text-sky-200 mb-1"></i>' +
+                      '   <span class="text-[10px] font-semibold text-slate-400">' + placeholderLabel + '</span>' +
+                      '</div>';
+
+                gridHtml +=
+                    '<div class="rounded-none border border-sky-100 bg-white overflow-hidden soft-card flex flex-col">' +
+                        '<div class="aspect-[3/4] w-full bg-sky-50/40 overflow-hidden rounded-none flex items-center justify-center">' +
+                            artHtml +
+                        '</div>' +
+                        '<div class="px-1.5 py-1 flex items-center justify-center gap-1 min-w-0">' +
+                            rarityBadge +
+                            '<p class="text-[11px] font-bold text-slate-800 truncate">' + ch.name + '</p>' +
+                        '</div>' +
+                    '</div>';
+            }
+
+            grid.innerHTML = gridHtml;
+        }
+
         function openCharModal(id) {
             var item = findSchedule(id);
             if (!item) return;
+
+            currentModalScheduleId = id;
+            isBloomedView = true;
+            syncBloomButtonsUI();
 
             var dday = getAddDDay(item.addDate);
             var bannerWrap = document.getElementById("modalBannerWrap");
@@ -535,58 +646,12 @@
             badge.textContent = dday.text;
             badge.className = "text-[11px] px-2.5 py-0.5 rounded-full shadow-sm shrink-0 " + dday.badgeClass;
 
-            var grid = document.getElementById("modalCharGrid");
-            var chars = (item.characters || []).slice(0, 6);
-            var gridHtml = "";
-
-            for (var i = 0; i < 6; i++) {
-                var ch = chars[i];
-                if (!ch) {
-                    gridHtml +=
-                        '<div class="rounded-xl border border-dashed border-sky-200/80 bg-sky-50/40 flex flex-col overflow-hidden">' +
-                            '<div class="aspect-[3/4] w-full flex items-center justify-center">' +
-                                '<span class="text-[10px] font-semibold text-sky-200">빈칸</span>' +
-                            '</div>' +
-                            '<div class="px-1.5 py-1 text-center">' +
-                                '<p class="text-[11px] font-medium text-slate-300">-</p>' +
-                            '</div>' +
-                        '</div>';
-                    continue;
-                }
-
-                var rarityNum = Number(ch.rarity || 0);
-                var rarityBadge = rarityNum > 0
-                    ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded shrink-0 ' +
-                      (rarityNum === 5
-                        ? 'bg-amber-100 text-amber-900'
-                        : (rarityNum === 4 ? 'bg-sky-100 text-sky-900' : 'bg-slate-100 text-slate-600')) +
-                      '">★' + rarityNum + '</span>'
-                    : '';
-
-                var artHtml = ch.img
-                    ? '<img src="' + ch.img + '" alt="' + ch.name + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\';">'
-                    : '<div class="w-full h-full flex flex-col items-center justify-center p-1.5 text-center bg-sky-50/60">' +
-                      '   <i class="fa-regular fa-image text-base text-sky-200 mb-1"></i>' +
-                      '   <span class="text-[10px] font-semibold text-slate-400">사진 준비중</span>' +
-                      '</div>';
-
-                gridHtml +=
-                    '<div class="rounded-xl border border-sky-100 bg-white overflow-hidden soft-card flex flex-col">' +
-                        '<div class="aspect-[3/4] w-full bg-sky-50/40 overflow-hidden">' +
-                            artHtml +
-                        '</div>' +
-                        '<div class="px-1.5 py-1 flex items-center justify-center gap-1 min-w-0">' +
-                            rarityBadge +
-                            '<p class="text-[11px] font-bold text-slate-800 truncate">' + ch.name + '</p>' +
-                        '</div>' +
-                    '</div>';
-            }
-
-            grid.innerHTML = gridHtml;
+            renderModalCharacterGrid(item);
             document.getElementById("charModal").classList.remove("hidden");
         }
 
         function closeModal() {
+            currentModalScheduleId = null;
             document.getElementById("charModal").classList.add("hidden");
         }
 
