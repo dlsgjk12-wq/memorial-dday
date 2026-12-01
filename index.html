@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>앙스타 메모리얼 코인 교환소 복각 일정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f9ff;
+        }
+        .soft-card {
+            box-shadow: 0 2px 10px 0 rgba(56, 189, 248, 0.08);
+        }
+    </style>
+</head>
+<body class="text-slate-700 min-h-screen pb-14 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-white/95 backdrop-blur-xs border-b border-sky-100 sticky top-0 z-30">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
+                    <i class="fa-solid fa-coins text-sm"></i>
+                </span>
+                <h1 class="text-[15px] font-extrabold tracking-tight text-sky-950">메모리얼 코인 교환소 일정</h1>
+            </div>
+            <span class="text-[11px] bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full text-sky-700 font-semibold">복각 추가 D-Day</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-md mx-auto w-full px-4 pt-4 flex-1 space-y-3">
+
+        <!-- Exchange Rules Accordion -->
+        <div class="bg-white rounded-2xl border border-sky-100 soft-card overflow-hidden">
+            <button type="button" onclick="toggleRuleBox()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left">
+                <span class="text-xs font-extrabold text-sky-900 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-circle-info text-sky-500 text-xs"></i>
+                    <span>교환소 추가 규칙 & 코인 소모량</span>
+                </span>
+                <i id="ruleChevron" class="fa-solid fa-chevron-down text-xs text-sky-400 transition-transform"></i>
+            </button>
+            <div id="ruleBody" class="hidden px-3.5 pb-3 pt-1 border-t border-sky-50 text-[11px] text-slate-600 space-y-2 leading-relaxed">
+                <div>
+                    <p>1. 이벤트 종료 약 1년 뒤에 교환소에 추가됩니다.</p>
+                    <p>2. 복코투어 때는 추가되지 않고 일정이 한 턴씩 밀립니다.</p>
+                </div>
+                <div class="bg-sky-50/70 rounded-xl p-2.5 space-y-1 text-[11px]">
+                    <p class="font-bold text-sky-900">3. 돌파별 필요한 메모리얼 코인 수</p>
+                    <p><strong class="text-amber-700">★5</strong> : 30, 70, 80, 90, 120</p>
+                    <p><strong class="text-sky-700">★4</strong> : 10, 30, 40, 50, 70</p>
+                    <p><strong class="text-slate-600">★3</strong> : 1, 5, 10, 15, 20</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-xs text-sky-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+                type="text"
+                id="searchInput"
+                oninput="renderScheduleList()"
+                placeholder="이벤트명이나 캐릭터 이름으로 검색..."
+                class="w-full bg-white border border-sky-100 focus:border-sky-300 focus:outline-none rounded-xl pl-9 pr-8 py-2 text-xs text-slate-700 soft-card"
+            >
+            <button
+                type="button"
+                id="clearSearchBtn"
+                onclick="clearSearch()"
+                class="hidden text-slate-400 hover:text-sky-600 absolute right-3 top-1/2 -translate-y-1/2 text-xs"
+                aria-label="검색어 지우기"
+            >
+                <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Schedule List -->
+        <div id="memorialScheduleList" class="space-y-2.5"></div>
+
+    </main>
+
+    <!-- Character Detail Modal (3x2 Fixed Grid) -->
+    <div id="charModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="closeModalOnBg(event)">
+        <div class="bg-white rounded-2xl w-full max-w-sm max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-sky-100">
+
+            <!-- Modal Top Banner -->
+            <div class="relative bg-slate-100 h-36 shrink-0 overflow-hidden" id="modalBannerWrap">
+                <img id="modalBannerImg" src="" alt="이벤트 배너" class="w-full h-full object-cover" onerror="this.style.display='none';">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/20 to-transparent"></div>
+                <button type="button" onclick="closeModal()" class="absolute top-2.5 right-2.5 w-7 h-7 bg-slate-900/45 hover:bg-slate-900/75 text-white rounded-full flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+                <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
+                    <span id="modalDdayBadge" class="text-[11px] px-2.5 py-0.5 rounded-full shadow-sm shrink-0"></span>
+                    <span id="modalAddDate" class="text-[11px] font-semibold text-white/95 drop-shadow-xs truncate"></span>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-3.5 overflow-y-auto space-y-2.5 flex-1">
+                <div>
+                    <h2 id="modalEventTitle" class="text-sm font-extrabold text-slate-800 leading-snug"></h2>
+                </div>
+
+                <!-- Always 3 columns x 2 rows = 6 slots (empty slots preserved) -->
+                <div id="modalCharGrid" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-3 border-t border-sky-50 bg-white shrink-0">
+                <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs transition">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var MEMORIAL_SCHEDULES = [
+            {
+                id: "rev-01",
+                title: "감사제★지켜봐 줘 윙크 윙크",
+                addDate: "2026-12-05",
+                banner: "https://i.ibb.co/0pVMJq3P/Than-X-Festival-Gazing-Upon-wink-WINK-Banner.webp
+",
+                characters: [
+                    { name: "유우타", rarity: 5, img: "https://i.ibb.co/wq6WtHt/WINK-of-Than-X-Yuta-Aoi-M-Bloomed.webp" },
+                    { name: "히나타", rarity: 4, img: "https://i.ibb.co/LXmt2FFN/WINK-of-Smiles-Hinata-Aoi-M-Bloomed.webp" },
+                    { name: "카오루", rarity: 3, img: "https://i.ibb.co/RTGvkZFR/wink-of-Assistance-Kaoru-Hakaze-M-Bloomed.webp" },
+                    { name: "이즈미", rarity: 3, img: "https://i.ibb.co/twctVNNz/wink-of-Proxy-Izumi-Sena-M-Bloomed.webp" }
+                ]
+            },
+            {
+                id: "rev-02",
+                title: "감사제! 환영 속에 잠든 Velvet Ship",
+                addDate: "2026-12-19",
+                banner: "",
+                characters: [
+                    { name: "카오루", rarity: 5, img: "" },
+                    { name: "레이", rarity: 4, img: "" },
+                    { name: "코가", rarity: 3, img: "" },
+                    { name: "아도니스", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-03",
+                title: "SHUFFLE×여름 사랑에 흔들려",
+                addDate: "2027-01-02",
+                banner: "",
+                characters: [
+                    { name: "카나타", rarity: 5, img: "" },
+                    { name: "유우타", rarity: 4, img: "" },
+                    { name: "이즈미", rarity: 4, img: "" }
+                ]
+            },
+            {
+                id: "rev-04",
+                title: "【메가 스트림】 편/STREAM2: Athletic Atoms",
+                addDate: "2027-01-16",
+                banner: "",
+                characters: [
+                    { name: "슈", rarity: 5, img: "" },
+                    { name: "리츠", rarity: 5, img: "" },
+                    { name: "카나타", rarity: 4, img: "" },
+                    { name: "니키", rarity: 4, img: "" },
+                    { name: "마오", rarity: 3, img: "" },
+                    { name: "미카", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-05",
+                title: "감사제! 전하고 싶은 RaRaRa*Station",
+                addDate: "2027-01-30",
+                banner: "",
+                characters: [
+                    { name: "토모야", rarity: 5, img: "" },
+                    { name: "하지메", rarity: 4, img: "" },
+                    { name: "나즈나", rarity: 3, img: "" },
+                    { name: "미츠루", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-06",
+                title: "감사제♥매지컬 유니콘은 하트짱을 만나",
+                addDate: "2027-02-13",
+                banner: "",
+                characters: [
+                    { name: "칸나", rarity: 5, img: "" },
+                    { name: "라이카", rarity: 4, img: "" },
+                    { name: "에스", rarity: 3, img: "" },
+                    { name: "유메", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-07",
+                title: "감사제◇성장과 변화·버터플라이 in WILDLAND",
+                addDate: "2027-02-27",
+                banner: "",
+                characters: [
+                    { name: "소마", rarity: 5, img: "" },
+                    { name: "이부키", rarity: 4, img: "" },
+                    { name: "케이토", rarity: 3, img: "" },
+                    { name: "쿠로", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-08",
+                title: "【메가 스트림】 편/STREAM3: Inferno Influence",
+                addDate: "2027-03-13",
+                banner: "",
+                characters: [
+                    { name: "이바라", rarity: 5, img: "" },
+                    { name: "라이카", rarity: 5, img: "" },
+                    { name: "아이라", rarity: 4, img: "" },
+                    { name: "레오", rarity: 4, img: "" },
+                    { name: "유즈루", rarity: 3, img: "" },
+                    { name: "유메", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-09",
+                title: "감사제*사랑을 말하는 베리테",
+                addDate: "2027-03-27",
+                banner: "",
+                characters: [
+                    { name: "히요리", rarity: 5, img: "" },
+                    { name: "쥰", rarity: 4, img: "" },
+                    { name: "나기사", rarity: 3, img: "" },
+                    { name: "이바라", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-10",
+                title: "SHUFFLE×쿠마쿠마 레스Q",
+                addDate: "2027-04-10",
+                banner: "",
+                characters: [
+                    { name: "나즈나", rarity: 5, img: "" },
+                    { name: "토리", rarity: 4, img: "" },
+                    { name: "마코토", rarity: 4, img: "" }
+                ]
+            },
+            {
+                id: "rev-11",
+                title: "감사제☆가슴에 불을 밝히는 OVERFLOW!",
+                addDate: "2027-04-24",
+                banner: "",
+                characters: [
+                    { name: "치아키", rarity: 5, img: "" },
+                    { name: "테토라", rarity: 4, img: "" },
+                    { name: "미도리", rarity: 4, img: "" },
+                    { name: "시노부", rarity: 3, img: "" },
+                    { name: "카나타", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-12",
+                title: "감사제◇바늘끝이 자아내는 Rewinds",
+                addDate: "2027-05-08",
+                banner: "",
+                characters: [
+                    { name: "슈", rarity: 5, img: "" },
+                    { name: "미카", rarity: 4, img: "" },
+                    { name: "아라시", rarity: 3, img: "" },
+                    { name: "츠무기", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-13",
+                title: "【메가 스트림】 편/STREAM4: Dynamic Diamond",
+                addDate: "2027-05-22",
+                banner: "",
+                characters: [
+                    { name: "마코토", rarity: 5, img: "" },
+                    { name: "코가", rarity: 5, img: "" },
+                    { name: "마요이", rarity: 4, img: "" },
+                    { name: "이즈미", rarity: 4, img: "" },
+                    { name: "히메루", rarity: 3, img: "" },
+                    { name: "이부키", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-14",
+                title: "감사제♪함께 연주하고 싶은 하늘의 Musica",
+                addDate: "2027-06-05",
+                banner: "",
+                characters: [
+                    { name: "유즈루", rarity: 5, img: "" },
+                    { name: "와타루", rarity: 4, img: "" },
+                    { name: "에이치", rarity: 3, img: "" },
+                    { name: "토리", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-15",
+                title: "감사제＊써 내려가는 말들",
+                addDate: "2027-06-19",
+                banner: "",
+                characters: [
+                    { name: "마요이", rarity: 5, img: "" },
+                    { name: "타츠미", rarity: 4, img: "" },
+                    { name: "히이로", rarity: 3, img: "" },
+                    { name: "아이라", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-16",
+                title: "【메가 스트림】 편/STREAM LAST: Mainstream Megasphere",
+                addDate: "2027-07-03",
+                banner: "",
+                characters: [
+                    { name: "호쿠토", rarity: 5, img: "" },
+                    { name: "린네", rarity: 5, img: "" },
+                    { name: "쿠로", rarity: 4, img: "" },
+                    { name: "아라시", rarity: 4, img: "" }
+                ]
+            },
+            {
+                id: "rev-17",
+                title: "감사제☆돌고 도는 Orbit",
+                addDate: "2027-07-17",
+                banner: "",
+                characters: [
+                    { name: "마다라", rarity: 5, img: "" },
+                    { name: "미츠루", rarity: 4, img: "" },
+                    { name: "츠무기", rarity: 3, img: "" },
+                    { name: "레이", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-18",
+                title: "Chewing◆잇자국 남기는 BUBBLE GUM DANCE",
+                addDate: "2027-07-31",
+                banner: "",
+                characters: [
+                    { name: "쥬이스", rarity: 5, img: "" },
+                    { name: "노조미", rarity: 4, img: "" },
+                    { name: "치토세", rarity: 3, img: "" },
+                    { name: "마슈", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-19",
+                title: "감사제◆가면으로 뒤덮인 MASQUERADE NIHT",
+                addDate: "2027-08-14",
+                banner: "",
+                characters: [
+                    { name: "츠카사", rarity: 5, img: "" },
+                    { name: "리츠", rarity: 4, img: "" },
+                    { name: "레오", rarity: 4, img: "" },
+                    { name: "아라시", rarity: 3, img: "" },
+                    { name: "이즈미", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-20",
+                title: "【메가 스트림】 편 / STREAM EX: ONLY YOUR STARS!",
+                addDate: "2027-08-28",
+                banner: "",
+                characters: [
+                    { name: "히이로", rarity: 5, img: "" },
+                    { name: "스바루", rarity: 5, img: "" },
+                    { name: "레이", rarity: 4, img: "" },
+                    { name: "에이치", rarity: 4, img: "" },
+                    { name: "에스", rarity: 3, img: "" },
+                    { name: "쥬이스", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-21",
+                title: "월드 투어 편 / AREA01 홍월 VS Crazy:B",
+                addDate: "2027-09-11",
+                banner: "",
+                characters: [
+                    { name: "이부키", rarity: 5, img: "" },
+                    { name: "니키", rarity: 4, img: "" },
+                    { name: "코하쿠", rarity: 3, img: "" },
+                    { name: "소마", rarity: 3, img: "" }
+                ]
+            },
+            {
+                id: "rev-22",
+                title: "도취◆루어x롤러 in WILDLAND",
+                addDate: "2027-09-25",
+                banner: "",
+                characters: [
+                    { name: "와타루", rarity: 5, img: "" },
+                    { name: "토리", rarity: 4, img: "" },
+                    { name: "에이치", rarity: 3, img: "" },
+                    { name: "유즈루", rarity: 3, img: "" }
+                ]
+            }
+        ];
+
+        function toggleRuleBox() {
+            var body = document.getElementById("ruleBody");
+            var chevron = document.getElementById("ruleChevron");
+            var isHidden = body.classList.contains("hidden");
+            body.classList.toggle("hidden", !isHidden);
+            chevron.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
+        }
+
+        function parseDateSafe(str) {
+            if (!str) return new Date(NaN);
+            var normalized = String(str).trim().replace(" ", "T");
+            if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
+                normalized += "T00:00:00";
+            } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(normalized)) {
+                normalized += ":00";
+            }
+            var d = new Date(normalized);
+            return isNaN(d.getTime()) ? new Date(str) : d;
+        }
+
+        function formatDisplayDate(str) {
+            if (!str) return "-";
+            return String(str).slice(0, 10).replace(/-/g, "/");
+        }
+
+        // 교환소 추가 예정일 기준 D-N 계산 ('진행 중' / '종료' 표기 미사용)
+        function getAddDDay(addDateStr) {
+            var target = parseDateSafe(addDateStr);
+            if (isNaN(target.getTime())) {
+                return { text: "-", badgeClass: "bg-slate-100 text-slate-400" };
+            }
+
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            target.setHours(0, 0, 0, 0);
+
+            var diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+
+            if (diffDays > 0) {
+                var cls = diffDays <= 7
+                    ? "bg-sky-600 text-white font-black"
+                    : "bg-sky-400/90 text-white font-bold";
+                return { text: "D-" + diffDays, badgeClass: cls };
+            } else if (diffDays === 0) {
+                return { text: "D-Day", badgeClass: "bg-sky-600 text-white font-black" };
+            } else {
+                return { text: "추가 완료", badgeClass: "bg-sky-50 text-sky-700 border border-sky-200/70 font-bold" };
+            }
+        }
+
+        function findSchedule(id) {
+            for (var i = 0; i < MEMORIAL_SCHEDULES.length; i++) {
+                if (MEMORIAL_SCHEDULES[i].id === id) return MEMORIAL_SCHEDULES[i];
+            }
+            return null;
+        }
+
+        function clearSearch() {
+            var input = document.getElementById("searchInput");
+            input.value = "";
+            renderScheduleList();
+        }
+
+        function renderScheduleList() {
+            var container = document.getElementById("memorialScheduleList");
+            var keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+            var clearBtn = document.getElementById("clearSearchBtn");
+            clearBtn.classList.toggle("hidden", keyword === "");
+
+            var list = MEMORIAL_SCHEDULES.filter(function(item) {
+                if (!keyword) return true;
+                var inTitle = (item.title || "").toLowerCase().indexOf(keyword) !== -1;
+                var inChars = (item.characters || []).some(function(c) {
+                    return (c.name || "").toLowerCase().indexOf(keyword) !== -1;
+                });
+                return inTitle || inChars;
+            });
+
+            list.sort(function(a, b) {
+                return parseDateSafe(a.addDate) - parseDateSafe(b.addDate);
+            });
+
+            if (list.length === 0) {
+                container.innerHTML =
+                    '<div class="text-center py-10 bg-white rounded-2xl border border-sky-100">' +
+                    '   <i class="fa-regular fa-calendar-xmark text-xl text-sky-200 mb-1.5"></i>' +
+                    '   <p class="text-xs text-slate-400 font-medium">일치하는 일정이 없습니다.</p>' +
+                    '</div>';
+                return;
+            }
+
+            var html = "";
+            list.forEach(function(item) {
+                var dday = getAddDDay(item.addDate);
+                var bannerHtml = item.banner
+                    ? '<img src="' + item.banner + '" alt="' + item.title + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\';">'
+                    : '<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-400 bg-sky-50">BANNER</div>';
+
+                html +=
+                    '<div onclick="openCharModal(\'' + item.id + '\')" class="bg-white rounded-2xl p-2.5 soft-card border border-sky-100 hover:border-sky-300 transition cursor-pointer flex items-center gap-3 active:scale-[0.99]">' +
+                        '<div class="w-28 h-16 rounded-xl overflow-hidden border border-sky-100 bg-sky-50/50 shrink-0">' +
+                            bannerHtml +
+                        '</div>' +
+                        '<div class="min-w-0 flex-1">' +
+                            '<div class="flex items-center justify-between gap-1.5">' +
+                                '<span class="text-[11px] font-semibold text-slate-500 truncate">' + formatDisplayDate(item.addDate) + '</span>' +
+                                '<span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 ' + dday.badgeClass + '">' + dday.text + '</span>' +
+                            '</div>' +
+                            '<h3 class="text-xs font-extrabold text-slate-800 truncate mt-1">' + item.title + '</h3>' +
+                        '</div>' +
+                        '<i class="fa-solid fa-chevron-right text-xs text-sky-200 shrink-0 pr-0.5"></i>' +
+                    '</div>';
+            });
+
+            container.innerHTML = html;
+        }
+
+        function openCharModal(id) {
+            var item = findSchedule(id);
+            if (!item) return;
+
+            var dday = getAddDDay(item.addDate);
+            var bannerWrap = document.getElementById("modalBannerWrap");
+            var bannerImg = document.getElementById("modalBannerImg");
+
+            if (item.banner) {
+                bannerWrap.classList.remove("hidden");
+                bannerImg.style.display = "block";
+                bannerImg.src = item.banner;
+            } else {
+                bannerWrap.classList.add("hidden");
+            }
+
+            document.getElementById("modalEventTitle").textContent = item.title || "";
+            document.getElementById("modalAddDate").textContent = "추가 예정 " + formatDisplayDate(item.addDate);
+
+            var badge = document.getElementById("modalDdayBadge");
+            badge.textContent = dday.text;
+            badge.className = "text-[11px] px-2.5 py-0.5 rounded-full shadow-sm shrink-0 " + dday.badgeClass;
+
+            var grid = document.getElementById("modalCharGrid");
+            var chars = (item.characters || []).slice(0, 6);
+            var gridHtml = "";
+
+            for (var i = 0; i < 6; i++) {
+                var ch = chars[i];
+                if (!ch) {
+                    // 3x2 고정 격자 빈칸 유지
+                    gridHtml +=
+                        '<div class="rounded-xl border border-dashed border-sky-200/80 bg-sky-50/40 flex flex-col overflow-hidden">' +
+                            '<div class="aspect-[3/4] w-full flex items-center justify-center">' +
+                                '<span class="text-[10px] font-semibold text-sky-200">빈칸</span>' +
+                            '</div>' +
+                            '<div class="p-1.5 text-center">' +
+                                '<p class="text-[11px] font-medium text-slate-300">-</p>' +
+                            '</div>' +
+                        '</div>';
+                    continue;
+                }
+
+                var rarityNum = Number(ch.rarity || 0);
+                var rarityBadge = rarityNum > 0
+                    ? '<span class="text-[9px] font-black px-1.5 py-0.2 rounded ' +
+                      (rarityNum === 5
+                        ? 'bg-amber-100 text-amber-900'
+                        : (rarityNum === 4 ? 'bg-sky-100 text-sky-900' : 'bg-slate-100 text-slate-600')) +
+                      '">★' + rarityNum + '</span>'
+                    : '';
+
+                var artHtml = ch.img
+                    ? '<img src="' + ch.img + '" alt="' + ch.name + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\';">'
+                    : '<div class="w-full h-full flex flex-col items-center justify-center p-1.5 text-center bg-sky-50/60">' +
+                      '   <i class="fa-regular fa-image text-base text-sky-200 mb-1"></i>' +
+                      '   <span class="text-[10px] font-semibold text-slate-400">사진 준비중</span>' +
+                      '</div>';
+
+                gridHtml +=
+                    '<div class="rounded-xl border border-sky-100 bg-white overflow-hidden soft-card flex flex-col">' +
+                        '<div class="aspect-[3/4] w-full bg-sky-50/40 overflow-hidden">' +
+                            artHtml +
+                        '</div>' +
+                        '<div class="p-1.5 text-center space-y-0.5">' +
+                            (rarityBadge ? '<div>' + rarityBadge + '</div>' : '') +
+                            '<p class="text-[11px] font-bold text-slate-800 truncate">' + ch.name + '</p>' +
+                        '</div>' +
+                    '</div>';
+            }
+
+            grid.innerHTML = gridHtml;
+            document.getElementById("charModal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("charModal").classList.add("hidden");
+        }
+
+        function closeModalOnBg(e) {
+            if (e.target.id === "charModal") {
+                closeModal();
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", renderScheduleList);
+    </script>
+</body>
+</html>
