@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>메모리얼 코인 교환소 추가 일정</title>
+    <title>앙스타 메모리얼 코인 교환소 복각 일정</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -41,16 +41,13 @@
                 </span>
                 <i id="ruleChevron" class="fa-solid fa-chevron-down text-xs text-sky-400 transition-transform"></i>
             </button>
-            <div id="ruleBody" class="hidden px-3.5 pb-3 pt-1 border-t border-sky-50 text-[11px] text-slate-600 space-y-2 leading-relaxed">
-                <div>
-                    <p>1. 이벤트 종료 약 1년 뒤에 교환소에 추가됩니다.</p>
-                    <p>2. 복코투어 때는 추가되지 않고 일정이 한 턴씩 밀립니다.</p>
-                </div>
-                <div class="bg-sky-50/70 rounded-xl p-2.5 space-y-1 text-[11px]">
-                    <p class="font-bold text-sky-900">3. 돌파별 필요한 메모리얼 코인 수</p>
-                    <p><strong class="text-amber-700">★5</strong> : 30, 70, 80, 90, 120</p>
-                    <p><strong class="text-sky-700">★4</strong> : 10, 30, 40, 50, 70</p>
-                    <p><strong class="text-slate-600">★3</strong> : 1, 5, 10, 15, 20</p>
+            <div id="ruleBody" class="hidden px-3.5 pb-2.5 pt-1.5 border-t border-sky-50 text-[11px] text-slate-600 space-y-1.5 leading-snug">
+                <p>• 이벤트 종료 약 1년 뒤 추가 (복코투어 시 1턴씩 밀림)</p>
+                <div class="bg-sky-50/70 rounded-xl px-2.5 py-2 space-y-0.5 text-[11px]">
+                    <p class="font-bold text-sky-900">돌파별 코인 소모량</p>
+                    <p><strong class="text-amber-700">★5</strong> 30 · 70 · 80 · 90 · 120</p>
+                    <p><strong class="text-sky-700">★4</strong> 10 · 30 · 40 · 50 · 70</p>
+                    <p><strong class="text-slate-600">★3</strong> 1 · 5 · 10 · 15 · 20</p>
                 </div>
             </div>
         </div>
@@ -82,9 +79,9 @@
     <div id="charModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="closeModalOnBg(event)">
         <div class="bg-white rounded-2xl w-full max-w-sm max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-sky-100">
 
-            <div class="relative bg-slate-100 h-36 shrink-0 overflow-hidden" id="modalBannerWrap">
+            <div class="relative bg-slate-100 w-full aspect-[2/1] shrink-0 overflow-hidden" id="modalBannerWrap">
                 <img id="modalBannerImg" src="" alt="이벤트 배너" class="w-full h-full object-cover" onerror="this.style.display='none';">
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-transparent to-transparent pointer-events-none"></div>
                 <button type="button" onclick="closeModal()" class="absolute top-2.5 right-2.5 w-7 h-7 bg-slate-900/45 hover:bg-slate-900/75 text-white rounded-full flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
@@ -492,7 +489,7 @@
 
                     html +=
                         '<div onclick="openCharModal(\'' + item.id + '\')" class="bg-white rounded-2xl p-2.5 soft-card border border-sky-100 hover:border-sky-300 transition cursor-pointer flex items-center gap-3 active:scale-[0.99]">' +
-                            '<div class="w-28 h-16 rounded-xl overflow-hidden border border-sky-100 bg-sky-50/50 shrink-0">' +
+                            '<div class="w-32 aspect-[2/1] rounded-xl overflow-hidden border border-sky-100 bg-sky-50/50 shrink-0">' +
                                 bannerHtml +
                             '</div>' +
                             '<div class="min-w-0 flex-1">' +
@@ -550,7 +547,7 @@
                             '<div class="aspect-[3/4] w-full flex items-center justify-center">' +
                                 '<span class="text-[10px] font-semibold text-sky-200">빈칸</span>' +
                             '</div>' +
-                            '<div class="p-1.5 text-center">' +
+                            '<div class="px-1.5 py-1 text-center">' +
                                 '<p class="text-[11px] font-medium text-slate-300">-</p>' +
                             '</div>' +
                         '</div>';
@@ -559,7 +556,7 @@
 
                 var rarityNum = Number(ch.rarity || 0);
                 var rarityBadge = rarityNum > 0
-                    ? '<span class="text-[9px] font-black px-1.5 py-0.2 rounded ' +
+                    ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded shrink-0 ' +
                       (rarityNum === 5
                         ? 'bg-amber-100 text-amber-900'
                         : (rarityNum === 4 ? 'bg-sky-100 text-sky-900' : 'bg-slate-100 text-slate-600')) +
@@ -578,8 +575,8 @@
                         '<div class="aspect-[3/4] w-full bg-sky-50/40 overflow-hidden">' +
                             artHtml +
                         '</div>' +
-                        '<div class="p-1.5 text-center space-y-0.5">' +
-                            (rarityBadge ? '<div>' + rarityBadge + '</div>' : '') +
+                        '<div class="px-1.5 py-1 flex items-center justify-center gap-1 min-w-0">' +
+                            rarityBadge +
                             '<p class="text-[11px] font-bold text-slate-800 truncate">' + ch.name + '</p>' +
                         '</div>' +
                     '</div>';
